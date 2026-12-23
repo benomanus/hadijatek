@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magyar Klánok — Hadijáték (War Games) Eredmények</title>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --bg-grad: radial-gradient(circle at top, #1a202c 0%, #0c0f14 65%);
+      --card: #151a22;
+      --card-2: #1c232e;
+      --ink: #eef2f6;
+      --muted: #94a3b8;
+      --border: #2a3342;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --green: #4ade80;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg-grad);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1500px; margin: 0 auto; }
+
+    header {
+      background: linear-gradient(135deg, #171d26 0%, #10141b 100%);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    h1 { margin: 0; font-size: 1.32rem; color: var(--gold); }
+    .meta { color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: #0f131a;
+      color: var(--ink);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; font-family: ui-monospace, monospace; font-size: 0.8rem; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+    .btn {
+      background: var(--gold);
+      color: #111827;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ghost {
+      background: #0f131a;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+    .status { font-size: 0.84rem; color: var(--muted); margin-top: 8px; }
+    .status.ok { color: var(--green); }
+    .status.err { color: var(--red); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 1.25rem; font-weight: 800; color: var(--gold); }
+    .kpi-lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; margin-top: 3px; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: rgba(212, 175, 55, 0.5);
+    }
+
+    .table-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; white-space: nowrap; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid #222a36; text-align: center; }
+    th {
+      background: #1b222d;
+      color: #e2e8f0;
+      border-bottom: 2px solid var(--gold);
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.77rem;
+      text-transform: uppercase;
+    }
+    th:hover { color: var(--gold); }
+    td.left, th.left { text-align: left; }
+    tbody tr:hover { background: rgba(212, 175, 55, 0.08); }
+
+    .tag { color: var(--gold); font-weight: 800; }
+    .gold-val { color: #facc15; font-weight: 700; }
+    .empty { padding: 32px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🏆 MAGYAR KLÁNOK — HADIJÁTÉK (WAR GAMES) RANGLISTA</h1>
+        <div class="meta">Automatikusan a Google Táblázatod B oszlopából szűri a klánokat · Létszám nélkül</div>
+      </div>
+      <button class="btn-ghost" type="button" onclick="exportCsv()">📥 CSV letöltése</button>
+    </header>
+
+    <div class="grid-2">
+      <div class="panel">
+        <label>1. lépés — Magyar klánok listája (Google Táblázat B oszlop)</label>
+        <div class="row" style="margin-top:0;">
+          <button class="btn" type="button" onclick="loadSheetClans()">🔄 Klánlista frissítése a táblázatból</button>
+          <span id="sheetStatus" class="status" style="margin:0;">Betöltés...</span>
+        </div>
+        <div style="margin-top:10px;">
+          <label for="manualTags">Tartalék / kézi TAG-lista (ha a táblázat épp nem elérhető, automatikusan ide töltődik):</label>
+          <textarea id="manualTags" placeholder="[HURNG], [E_L_T], [M-H-F]..."></textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <label for="apiTemplate">2. lépés — War Games ranglista lekérése (100-as lapozással)</label>
+        <input id="apiTemplate" type="text"
+          value="https://eu.wargaming.net/clans/wot/wargames/api/leaderboard/?category={cat}&page={page}&page_size=100" />
+        <div style="margin-top:8px;">
+          <label for="corsProxy">CORS proxy előtag (opcionális, ha a böngésző blokkolja a WG szervert)</label>
+          <input id="corsProxy" type="text" placeholder="Pl.: https://corsproxy.io/?" />
+        </div>
+        <div class="row">
+          <button id="fetchBtn" class="btn" type="button" onclick="fetchAllCategories()">🚀 Összes kategória lekérése</button>
+          <label class="btn-ghost" style="margin:0;">
+            📂 Vagy JSON fájl(ok) behúzása
+            <input id="jsonFiles" type="file" accept=".json" multiple hidden />
+          </label>
+        </div>
+        <div id="fetchStatus" class="status">Várakozás lekérésre.</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-val" id="kpiTracked">0</div><div class="kpi-lbl">Figyelt magyar klán</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiActive">0</div><div class="kpi-lbl">Helyezett klán (db)</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiTotalGold">0</div><div class="kpi-lbl">Összes nyert Gold</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiBestRank">-</div><div class="kpi-lbl">Legjobb helyezés</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-cat="ALL">Összes kategória</button>
+      <button class="tab-btn" data-cat="Hódítás">⚔️ Hódítás</button>
+      <button class="tab-btn" data-cat="Roham">⚡ Roham</button>
+      <button class="tab-btn" data-cat="Pusztítás">💥 Pusztítás</button>
+      <button class="tab-btn" data-cat="Légió">🛡️ Légió</button>
+    </div>
+
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="category">Kategória</th>
+            <th data-sort="rank">Helyezés</th>
+            <th class="left" data-sort="tag">Klán TAG</th>
+            <th class="left" data-sort="name">Klán név</th>
+            <th data-sort="points">Pontszám</th>
+            <th data-sort="participants">Résztvevő fő</th>
+            <th data-sort="gold">Nyert Gold</th>
+            <th data-sort="goldPerPlayer">Gold / fő</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+      <div id="emptyMsg" class="empty">Még nincs betöltött Hadijáték eredmény.</div>
+    </div>
+  </div>
+
+  <script>
+    const SHEET_CSV_URL =
+      "https://docs.google.com/spreadsheets/d/1lWXHolyoFiJL37msaeGgoEk82zPXnyasUE_CbtZgkFk/gviz/tq?tqx=out:csv&sheet=Kl%C3%A1nok%20list%C3%A1ja";
+
+    const CATEGORIES = [
+      { label: "Hódítás", slug: "conquest" },
+      { label: "Roham", slug: "rush" },
+      { label: "Pusztítás", slug: "annihilation" },
+      { label: "Légió", slug: "legion" }
+    ];
+
+    let CLAN_NAMES = {};
+    let RESULTS = [];
+    let currentCat = "ALL";
+    let sortKey = "rank";
+    let sortAsc = true;
+
+    function normalizeTag(raw) {
+      return String(raw || "")
+        .replace(/[\[\]"'\s]/g, "")
+        .trim()
+        .toUpperCase();
+    }
+
+    function parseCsvLine(line) {
+      const out = [];
+      let cur = "", inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          out.push(cur);
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur);
+      return out;
+    }
+
+    async function loadSheetClans() {
+      const statusEl = document.getElementById("sheetStatus");
+      statusEl.className = "status";
+      statusEl.textContent = "Google Táblázat beolvasása...";
+      try {
+        const res = await fetch(SHEET_CSV_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const lines = text.split(/\r?\n/);
+        const tags = [];
+        const nameMap = {};
+
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const cols = parseCsvLine(line);
+          const rawTag = (cols[1] || "").trim(); // B oszlop
+          const rawName = (cols[2] || "").trim(); // C oszlop
+          if (!rawTag.startsWith("[") || !rawTag.endsWith("]")) continue;
+          const clean = normalizeTag(rawTag);
+          if (clean) {
+            tags.push(clean);
+            if (rawName) nameMap[clean] = rawName;
+          }
+        }
+
+        const uniqueTags = [...new Set(tags)];
+        CLAN_NAMES = nameMap;
+        document.getElementById("manualTags").value = uniqueTags.join(", ");
+        document.getElementById("kpiTracked").textContent = uniqueTags.length;
+        statusEl.className = "status ok";
+        statusEl.textContent = `Betöltve: ${uniqueTags.length} magyar klán a B oszlopból.`;
+      } catch (err) {
+        statusEl.className = "status err";
+        statusEl.textContent = `Nem sikerült elérni a táblázatot (${err.message}). Másold be kézzel a TAG-eket alulra.`;
+      }
+    }
+
+    function getTrackedSet() {
+      const raw = document.getElementById("manualTags").value;
+      const items = raw.split(/[\s,;]+/).map(normalizeTag).filter(Boolean);
+      document.getElementById("kpiTracked").textContent = items.length;
+      return new Set(items);
+    }
+
+    function extractRowsFromPayload(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (!payload || typeof payload !== "object") return [];
+      return payload.results || payload.items || payload.data || payload.leaderboard || [];
+    }
+
+    function parseLeaderboardRow(row, categoryLabel, trackedSet) {
+      const tag = normalizeTag(
+        row.clan_tag || row.tag || row.abbrev || (row.clan && (row.clan.tag || row.clan.abbrev))
+      );
+      if (!tag || !trackedSet.has(tag)) return null;
+
+      const rank = Number(row.rank || row.position || row.place || 0);
+      const points = Number(row.points || row.score || row.rating || 0);
+      const gold = Number(row.gold || row.reward_gold || (row.reward && row.reward.gold) || 0);
+      const participants = Number(
+        row.players_count || row.participants_count || row.active_players || 0
+      );
+      const goldPerPlayer = (gold > 0 && participants > 0) ? (gold / participants) : 0;
+
+      return {
+        category: categoryLabel,
+        rank: rank || 999999,
+        rankLabel: rank || "-",
+        tag,
+        name: row.clan_name || row.name || (row.clan && row.clan.name) || CLAN_NAMES[tag] || "-",
+        points,
+        participants,
+        gold,
+        goldPerPlayer
+      };
+    }
+
+    async function fetchAllCategories() {
+      const trackedSet = getTrackedSet();
+      const statusEl = document.getElementById("fetchStatus");
+      const btn = document.getElementById("fetchBtn");
+
+      if (!trackedSet.size) {
+        statusEl.className = "status err";
+        statusEl.textContent = "Előbb töltsd be vagy írd be a figyelt klánok TAG-jeit!";
+        return;
+      }
+
+      const template = document.getElementById("apiTemplate").value.trim();
+      const proxy = document.getElementById("corsProxy").value.trim();
+      btn.disabled = true;
+      RESULTS = [];
+
+      try {
+        for (const cat of CATEGORIES) {
+          for (let page = 1; page <= 40; page++) {
+            statusEl.className = "status";
+            statusEl.textContent = `Lekérés: ${cat.label} — ${page}. oldal (100 klán/oldal)...`;
+
+            const targetUrl = template
+              .replace("{cat}", encodeURIComponent(cat.slug))
+              .replace("{page}", String(page));
+            const finalUrl = proxy ? `${proxy}${encodeURIComponent(targetUrl)}` : targetUrl;
+
+            const resp = await fetch(finalUrl);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status} (${cat.label})`);
+            const json = await resp.json();
+            const rows = extractRowsFromPayload(json);
+            if (!rows.length) break;
+
+            for (const row of rows) {
+              const parsed = parseLeaderboardRow(row, cat.label, trackedSet);
+              if (parsed) RESULTS.push(parsed);
+            }
+
+            if (rows.length < 100) break;
+            await new Promise(r => setTimeout(r, 150));
+          }
+        }
+        statusEl.className = "status ok";
+        statusEl.textContent = `Kész! ${RESULTS.length} magyar klán-helyezés található.`;
+        renderTable();
+      } catch (err) {
+        statusEl.className = "status err";
+        statusEl.textContent = `Lekérési hiba: ${err.message}. Ha a WG szerver blokkolja a böngészőt, használj CORS proxyt vagy húzd be a JSON válaszokat.`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("jsonFiles").addEventListener("change", async e => {
+      const trackedSet = getTrackedSet();
+      const statusEl = document.getElementById("fetchStatus");
+      let added = 0;
+
+      for (const file of e.target.files) {
+        try {
+          const text = await file.text();
+          const json = JSON.parse(text);
+          const rows = extractRowsFromPayload(json);
+          const lower = file.name.toLowerCase();
+          const catLabel = lower.includes("hodit") || lower.includes("conquest") ? "Hódítás"
+            : lower.includes("roham") || lower.includes("rush") ? "Roham"
+            : lower.includes("puszt") || lower.includes("annihil") ? "Pusztítás"
+            : lower.includes("legio") ? "Légió"
+            : "Ismeretlen";
+
+          for (const row of rows) {
+            const parsed = parseLeaderboardRow(row, row.category_label || catLabel, trackedSet);
+            if (parsed) {
+              RESULTS.push(parsed);
+              added++;
+            }
+          }
+        } catch (err) {}
+      }
+
+      statusEl.className = "status ok";
+      statusEl.textContent = `JSON fájlok feldolgozva: +${added} találat.`;
+      renderTable();
+      e.target.value = "";
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCat = btn.dataset.cat;
+        renderTable();
+      });
+    });
+
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortAsc = !sortAsc;
+        else { sortKey = key; sortAsc = true; }
+        renderTable();
+      });
+    });
+
+    function renderTable() {
+      const filtered = currentCat === "ALL"
+        ? [...RESULTS]
+        : RESULTS.filter(r => r.category === currentCat);
+
+      filtered.sort((a, b) => {
+        const av = a[sortKey], bv = b[sortKey];
+        return typeof av === "string"
+          ? (sortAsc ? av.localeCompare(bv, "hu") : bv.localeCompare(av, "hu"))
+          : (sortAsc ? av - bv : bv - av);
+      });
+
+      const uniqueClans = new Set(filtered.map(r => r.tag));
+      const totalGold = filtered.reduce((s, r) => s + r.gold, 0);
+      const validRanks = filtered.map(r => r.rank).filter(r => r < 999999);
+      const bestRank = validRanks.length ? `${Math.min(...validRanks)}.` : "-";
+
+      document.getElementById("kpiActive").textContent = uniqueClans.size;
+      document.getElementById("kpiTotalGold").textContent = totalGold.toLocaleString("hu-HU");
+      document.getElementById("kpiBestRank").textContent = bestRank;
+
+      document.getElementById("emptyMsg").style.display = filtered.length ? "none" : "block";
+      document.getElementById("resultsBody").innerHTML = filtered.map(r => `
+        <tr>
+          <td>${r.category}</td>
+          <td><strong>${r.rankLabel}.</strong></td>
+          <td class="left"><span class="tag">[${r.tag}]</span></td>
+          <td class="left">${r.name}</td>
+          <td>${r.points.toLocaleString("hu-HU")}</td>
+          <td>${r.participants > 0 ? r.participants : "-"}</td>
+          <td class="gold-val">${r.gold > 0 ? r.gold.toLocaleString("hu-HU") : "-"}</td>
+          <td>${r.goldPerPlayer > 0 ? r.goldPerPlayer.toFixed(1) : "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportCsv() {
+      if (!RESULTS.length) return;
+      const header = ["Kategoria", "Helyezes", "TAG", "Nev", "Pontszam", "Resztvevo_fo", "Nyert_Gold", "Gold_per_fo"];
+      const lines = [header.join(";")].concat(
+        RESULTS.map(r => [
+          r.category,
+          r.rankLabel,
+          `[${r.tag}]`,
+          `"${String(r.name).replace(/"/g, '""')}"`,
+          r.points,
+          r.participants || "",
+          r.gold || 0,
+          r.goldPerPlayer ? r.goldPerPlayer.toFixed(1) : ""
+        ].join(";"))
+      );
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "magyar_klanok_hadijatek.csv";
+      a.click();
+    }
+
+    loadSheetClans();
+  </script>
+</body>
+</html>
